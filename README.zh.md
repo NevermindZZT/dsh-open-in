@@ -1,6 +1,6 @@
 # dsh-open-in
 
-![version](https://badgen.net/badge/version/0.1.1/green)
+![version](https://badgen.net/badge/version/0.2.0/green)
 ![license](https://badgen.net/badge/license/MIT/blue)
 [![GitHub](https://badgen.net/badge/github/nevermindzzt%2Fdsh-open-in/black)](https://github.com/nevermindzzt/dsh-open-in)
 
@@ -21,16 +21,15 @@ VS Code、文件管理器、Windows Terminal，或任何你配置的命令行工
   （explorer → macOS 用 `open` / Linux 用 `xdg-open`；terminal →
   `wt -d` / `open -a Terminal` / `gnome-terminal --working-directory`）。
   任何显式自定义都以你的配置为准。
-- **两种运行时的菜单集成**：新版 DSH 运行时使用原生
-  `sidebar.workspaces.row-menu` 插槽；公开发布的 `0.1.0-rc.6`（没有该插槽）
-  由兼容 DOM 适配器接管。两条路径都渲染随语言切换的菜单行（中文 / English）。
+- **菜单集成**：每个真实 Workspace 的溢出菜单按配置添加一行打开目标，文案
+  随界面语言切换（中文 / English）。
 - **主机侧启动**：配置的可执行文件以分离进程方式启动，目录作为最后一个参数；
   启动器比服务器活得更久。拒绝相对路径，且只运行**配置里**的命令（客户端只传
   目标 id + 路径）。
 
 ## 前置条件
 
-- DSH `0.1.0-rc.6` 或更高版本（web profile）。
+- DSH `0.1.2-rc.1` 或更高版本（web profile）。
 - 你配置的工具已安装：VS Code 命令行（`code`）在 PATH 上、`wt`
   （Windows Terminal）在 PATH 上等。Windows 默认 `code` 命令还会自动查找
   VS Code 的标准用户级、系统级安装目录。
@@ -53,7 +52,7 @@ dsh plugin --profile web add github:NevermindZZT/dsh-open-in
 或固定到某个发布 tag：
 
 ```sh
-dsh plugin --profile web add https://github.com/NevermindZZT/dsh-open-in/archive/refs/tags/v0.1.1.tar.gz
+dsh plugin --profile web add https://github.com/NevermindZZT/dsh-open-in/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 三种方式都自带预构建的 `lib/`，git / tarball 安装无需构建步骤，也无需构建授权。

@@ -1,10 +1,10 @@
 {
   "id": "dsh-open-in",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "main": "lib/index.js",
   "description": "Open a workspace directory in a configurable launcher (VS Code / file explorer / Windows Terminal) from the web GUI.",
   "engines": {
-    "dsh": ">=0.0.1"
+    "dsh": ">=0.1.2-rc.1"
   },
   "contributes": {
     "tools": [],

@@ -5,9 +5,7 @@
  * configuration is live: while a settings service exists, the `dsh-open-in`
  * settings namespace resolves schema defaults → the cordis composition entry
  * → the user settings document, and every list/open call reads the current
- * value; `save` persists through the host settings service (the Web client
- * reaches it via the openIn Remote, because rc.6's settings API serves a
- * fixed allowlist of namespaces that excludes third-party ones). Without a
+ * value; `save` persists through the host settings service. Without a
  * settings service, the composition entry stands and `save` fails loud.
  * The client half ships in the same package (`./client`); the web server
  * serves it under /plugins/dsh-open-in/client.js, and it registers the
@@ -18,7 +16,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 // Type-only: brings the `ctx.typert` Context merge into this program.
 import type {} from '@deepseek-ai/dsh-typert-registry'
-import { settingsNamespace, type SettingsScope } from '@deepseek-ai/dsh-settings'
+import type { SettingsScope } from '@deepseek-ai/dsh-settings'
 import { OpenInRuntime, type OpenInConfigHandle } from './runtime.ts'
 import { TYPERT_MANIFEST } from './typert.ts'
 import { defaultTargets } from './targets.ts'
@@ -29,6 +27,9 @@ export const name = 'dsh-open-in'
 
 /** Services required before load: the Typert registry. */
 export const inject = ['typert']
+
+/** Host settings namespace shared by the settings writer and client card. */
+const DSH_OPEN_IN_SETTINGS_NAMESPACE = 'dsh-open-in'
 
 /** Deployment configuration: which launchers the workspace menu offers. */
 export interface Config {
@@ -73,14 +74,14 @@ export function apply(ctx: Context, config?: Config): void {
   // mounted; once the `dsh-open-in` namespace registers (schema defaults →
   // cordis entry as `base` → the user settings document), the source tracks
   // the resolved scope, so Settings edits apply to the next list/open call.
-  // The write scope stays host-local: rc.6's settings API serves a fixed
-  // allowlist of namespaces to the Web client, so the client persists through
-  // the openIn Remote instead of the settings transport.
+  // The write scope stays host-local: the browser settings card uses the
+  // openIn Remote so it can persist a complete target list through this owner
+  // scope while retaining one live source of truth.
   let source: () => ResolvedConfig = () => entry
   let writeScope: SettingsScope<ResolvedConfig> | undefined
   let writable = false
   ctx.inject(['settings'], (sctx) => {
-    const scope = sctx.settings.register(settingsNamespace('dsh-open-in'), Config, { base: entry })
+    const scope = sctx.settings.register(DSH_OPEN_IN_SETTINGS_NAMESPACE, Config, { base: entry })
     writeScope = scope
     writable = sctx.settings.writable
     source = () => scope.get()

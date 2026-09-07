@@ -1,6 +1,6 @@
 # dsh-open-in
 
-![version](https://badgen.net/badge/version/0.1.1/green)
+![version](https://badgen.net/badge/version/0.2.0/green)
 ![license](https://badgen.net/badge/license/MIT/blue)
 [![GitHub](https://badgen.net/badge/github/nevermindzzt%2Fdsh-open-in/black)](https://github.com/nevermindzzt/dsh-open-in)
 
@@ -24,10 +24,8 @@ sidebar gets an **…** overflow menu entry per configured target
   (explorer → `open` on macOS / `xdg-open` on Linux; terminal → `wt -d` /
   `open -a Terminal` / `gnome-terminal --working-directory`). Any explicit
   customization is authoritative.
-- **Menu integration, both runtimes**: newer DSH runtimes use the native
-  `sidebar.workspaces.row-menu` slot; the published `0.1.0-rc.6` (which lacks
-  that slot) is served by a compatibility DOM adapter. Both paths render
-  locale-following rows (中文 / English).
+- **Menu integration**: adds one configurable launcher row per target to every
+  real Workspace's overflow menu, with locale-following labels (中文 / English).
 - **Host launch**: the configured executable is spawned detached with the
   directory as the last argument; the launcher outlives the server. Relative
   paths are refused, and only *configured* commands ever run (the client only
@@ -35,7 +33,7 @@ sidebar gets an **…** overflow menu entry per configured target
 
 ## Prerequisites
 
-- DSH `0.1.0-rc.6` or newer (web profile).
+- DSH `0.1.2-rc.1` or newer (web profile).
 - The tools you configure must be installed: VS Code CLI (`code`) on PATH,
   `wt` (Windows Terminal) on PATH, etc. The Windows default `code` command
   also searches the standard per-user/system VS Code install locations.
@@ -58,7 +56,7 @@ dsh plugin --profile web add github:NevermindZZT/dsh-open-in
 Or pin a release tag:
 
 ```sh
-dsh plugin --profile web add https://github.com/NevermindZZT/dsh-open-in/archive/refs/tags/v0.1.1.tar.gz
+dsh plugin --profile web add https://github.com/NevermindZZT/dsh-open-in/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 All paths ship the prebuilt `lib/`, so git/tarball installs need no build

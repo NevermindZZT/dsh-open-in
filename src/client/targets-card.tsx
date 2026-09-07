@@ -2,11 +2,9 @@
  * The Settings → Plugins card for dsh-open-in: a collapsible plugin card in
  * the same shape as the built-in cards (header with name/description and a
  * rotating chevron; the targets editor appears in the expanded body).
- * rc.6's settings API serves a fixed allowlist of namespaces to the Web
- * client, so the card reads and writes through the openIn Typert Remote
- * instead of the settings transport: `load` fetches the current targets (and
- * settings writability), `save` persists a validated list through the host
- * settings namespace. Staged edits write only on Save; invalid rows block it
+ * The card reads and writes through the openIn Typert Remote and persists
+ * through the host settings namespace. The targets editor appears in the
+ * expanded body; staged edits write only on Save; invalid rows block it
  * with localized errors; the header carries an "unsaved" badge while edits
  * are staged.
  */
