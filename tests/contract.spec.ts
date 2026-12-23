@@ -10,9 +10,17 @@ import {
   pathSchema,
   saveResultSchema,
   targetIdSchema,
+  strictCodec,
 } from '../src/contract.ts'
 
 describe('openIn wire contract', () => {
+  it('exposes the same strict validation to old schema and new create consumers', () => {
+    const codec = strictCodec('dsh-open-in#TargetId', targetIdSchema)
+    expect(codec.create()).toBe(codec.schema)
+    expect(codec.schema.parse('vscode')).toBe(codec.create().parse('vscode'))
+    expect(() => codec.schema.parse('')).toThrow()
+    expect(() => codec.create().parse('')).toThrow()
+  })
   it('accepts absolute paths and target ids, rejects empty values', () => {
     expect(pathSchema.parse('C:/projects/demo')).toBe('C:/projects/demo')
     expect(targetIdSchema.parse('vscode')).toBe('vscode')

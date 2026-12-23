@@ -18,10 +18,6 @@ const t = ((key: string, params?: Record<string, string>) => {
   return params === undefined ? template : fmt(template, params)
 }) as OpenInMenuRowProps['t']
 
-// The row never reads the global seats; stubs satisfy the type only.
-const useSessions = (() => undefined) as unknown as OpenInRowsProps['useSessions']
-const useWorkspaces = (() => undefined) as unknown as OpenInRowsProps['useWorkspaces']
-
 const TARGETS = [
   { id: 'vscode', label: '' },
   { id: 'explorer', label: '' },
@@ -41,7 +37,7 @@ function rowProps(overrides: Partial<OpenInMenuRowProps> = {}): OpenInMenuRowPro
 }
 
 function rowsProps(overrides: Partial<OpenInMenuRowProps> = {}): OpenInRowsProps {
-  return { ...rowProps(overrides), targets: TARGETS, useSessions, useWorkspaces }
+  return { ...rowProps(overrides), targets: TARGETS }
 }
 
 describe('targetRowLabel', () => {

@@ -6,12 +6,23 @@
  *   into the harness's `sidebar.workspaces.row-menu` slot, with zh/en
  *   dictionaries.
  * - Settings → Plugins card: a structured targets editor (add / edit /
- *   remove) registered into the `settings.plugin.item` slot. rc.6's settings
- *   API serves a fixed allowlist of namespaces to the Web client, so the card
- *   reads and writes through the openIn Remote (`list`/`save`), which the
- *   host persists through its settings namespace.
+ *   remove) registered into the `settings.plugin.item` slot. The card uses
+ *   the openIn Remote (`list`/`save`) to read and persist its owner settings
+ *   namespace, which keeps the host's live configuration source authoritative.
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client';
+import type { Context as ClientContext } from '@deepseek-ai/cordis';
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+    interface SlotMap {
+        /** Pre-0.3 Settings → Plugins extension point. */
+        'settings.plugin.item': {
+            kind: 'keyed';
+            scope: 'root';
+            owner: {
+                children?: never;
+            };
+        };
+    }
+}
 /** Required services: slots, the gateway Remote face, and locale. */
 export declare const inject: string[];
 /**

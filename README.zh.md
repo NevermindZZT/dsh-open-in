@@ -30,6 +30,7 @@ VS Code、文件管理器、Windows Terminal，或任何你配置的命令行工
 ## 前置条件
 
 - DSH `0.1.2-rc.1` 或更高版本（web profile）。
+- 已适配 DSH `0.3.0-rc.4`，保留旧版设置和工作区菜单兼容路径。
 - 你配置的工具已安装：VS Code 命令行（`code`）在 PATH 上、`wt`
   （Windows Terminal）在 PATH 上等。Windows 默认 `code` 命令还会自动查找
   VS Code 的标准用户级、系统级安装目录。
@@ -67,7 +68,21 @@ dsh --profile web --dump-config | grep dsh-open-in
 
 ## 配置
 
-生效的目标由两层组成（后者覆盖前者）：**用户设置文档**（设置页 UI 写入）→
+### DSH 0.3 与旧版兼容
+
+- **0.3.0-rc.4**：工作区菜单使用 `contextMenus` 的 `workspace` 目标；
+  设置使用 `settings.section` 独立页面，可从设置或插件页进入。
+  目标保存到当前 profile 的 Loader 配置补丁，不再注册旧 settings namespace。
+  插件条目 id 请保持 `dsh-open-in`；不存在可编辑条目时显示只读。
+- **旧版**：保留 `settings.register` namespace、`settings.plugin.item` 卡片、
+  原生 row-menu slot 和更早版本的 DOM 菜单适配器。
+- Typert codec 同时提供旧 `schema` 与新 `create()`，两者使用同一严格校验器。
+  不依赖已移除的 client-runtime 或旧图标导出；React peer 支持 18 / 19。
+- 最低 DSH 版本不提高；目标字段和 Remote 方法签名不变。
+  但新版保存位置由宿主管理，**升级后保存再降级**不保证旧版读取到同一设置文档；
+  降级前请备份 profile 配置及旧 settings 文档。
+
+DSH 0.3 通过 Loader 管理实时目标及持久化补丁。旧版生效的目标按优先级组成：**用户设置文档**（设置页 UI 写入）→
 **cordis.yml 条目**（见下）→ **schema 默认值**。日常修改推荐走设置卡片；
 `cordis.yml` 保留为部署组合路径。
 
@@ -144,6 +159,7 @@ dsh --profile web --dump-config | grep dsh-open-in
 ```sh
 pnpm install
 pnpm run check   # typecheck + test + build
+pnpm run test:compat  # 同一预构建主机产物运行于真实的新旧 DSH 依赖
 ```
 
 预构建的 `lib/` 已提交进仓库；发布只需改版本号、构建并打 tag。

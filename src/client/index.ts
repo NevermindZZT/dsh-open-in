@@ -10,23 +10,33 @@
  *   the openIn Remote (`list`/`save`) to read and persist its owner settings
  *   namespace, which keeps the host's live configuration source authoritative.
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-api-remotes/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: pulls the ui-workspace SlotMap/LocaleNamespaceMap merges.
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 // Type-only: brings the ctx.locale Context merge.
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: brings the `settings.plugin.item` SlotMap declaration.
-import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { OPEN_IN_REMOTE } from './remote.ts'
 import { NS, en, zh } from './locales.ts'
 import { OpenInRows, type OpenInInjected } from './rows.tsx'
-import { installLegacyWorkspaceMenu } from './legacy-menu.tsx'
+import { installLegacyWorkspaceMenu, type LegacyWorkspaceMenuOptions } from './legacy-menu.tsx'
 import { adoptStyles } from './styles.ts'
 import { TargetsSettingsCard, type TargetsSettingsCardInjected } from './targets-card.tsx'
 import type { OpenTarget, TargetSummary } from '../types.ts'
+import { installWorkspaceContextMenu, type WorkspaceContextMenus } from './context-menu.ts'
+
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+  interface SlotMap {
+    /** Pre-0.3 Settings → Plugins extension point. */
+    'settings.plugin.item': { kind: 'keyed'; scope: 'root'; owner: { children?: never } }
+  }
+}
 
 /** Required services: slots, the gateway Remote face, and locale. */
-export const inject = ['slots', 'remote', 'locale', 'workspaces']
+export const inject = ['slots', 'remote', 'locale']
 
 /** The mounted openIn namespace service's callable face. */
 interface OpenInNamespaceFace {
@@ -92,25 +102,44 @@ export function apply(ctx: ClientContext): void {
   // settled, so the rows carry the configured targets.
   const face = (): OpenInInjected => ({ targets, open })
 
+  ctx.inject(['contextMenus'], (mctx) => mctx.effect(() => {
+    let dispose: (() => void) | undefined
+    const reconcile = (): void => {
+      if (ctx.slots.spec('sidebar.workspaces.row-menu') !== undefined) {
+        dispose?.()
+        dispose = undefined
+      } else if (dispose === undefined) {
+        dispose = installWorkspaceContextMenu(
+          mctx.reflect.get('contextMenus') as WorkspaceContextMenus,
+          () => targets, ctx.locale.bind(NS), open,
+        )
+      }
+    }
+    const unsubscribe = ctx.slots.subscribe('sidebar.workspaces.row-menu', reconcile)
+    reconcile()
+    return () => { unsubscribe(); dispose?.() }
+  }, 'dsh-open-in: workspace context menu'))
+
   ctx.slots.inject('sidebar.workspaces.row-menu', () => ctx.slots.register({
     name: 'sidebar.workspaces.row-menu',
     locale: NS,
     inject: face,
   }, OpenInRows))
 
-  // The latest public npm build (0.1.0-rc.6) predates the Workspace row-menu
+  // The early public build (0.1.0-rc.6) predates the Workspace row-menu
   // slot. Keep its DOM adapter live only while that declaration is absent;
   // a newer runtime declaring the slot immediately tears the adapter down.
-  ctx.effect(() => {
+  ctx.inject(['workspaces'], (legacyCtx) => legacyCtx.effect(() => {
     let disposeLegacy: (() => void) | undefined
     const reconcile = (): void => {
       const native = ctx.slots.spec('sidebar.workspaces.row-menu') !== undefined
+        || ctx.reflect.get('contextMenus') !== undefined
       if (native) {
         disposeLegacy?.()
         disposeLegacy = undefined
       } else if (disposeLegacy === undefined) {
         disposeLegacy = installLegacyWorkspaceMenu({
-          workspaces: ctx.workspaces.list,
+          workspaces: (legacyCtx.reflect.get('workspaces') as { list: LegacyWorkspaceMenuOptions['workspaces'] }).list,
           workspaceT: ctx.locale.bind('workspace'),
           rowT: ctx.locale.bind(NS),
           targets: () => targets,
@@ -124,9 +153,9 @@ export function apply(ctx: ClientContext): void {
       unsubscribe()
       disposeLegacy?.()
     }
-  }, 'dsh-open-in: rc.6 workspace-menu compatibility')
+  }, 'dsh-open-in: rc.6 workspace-menu compatibility'))
 
-  // Settings → Plugins card: read/write through the openIn Remote (the rc.6
+  // Legacy Settings → Plugins card: read/write through the openIn Remote (the rc.6
   // settings API does not serve third-party namespaces to the Web client).
   // The slot inject waits for the Plugins section to declare
   // `settings.plugin.item`; a deployment without it just never mounts.
@@ -138,6 +167,7 @@ export function apply(ctx: ClientContext): void {
     if (!result.ok) {
       throw new Error(`dsh-open-in: ${result.error.code}: ${result.error.message}`)
     }
+    targets = result.value.targets.map(target => ({ id: target.id, label: target.label }))
     return { targets: [...result.value.targets], writable: result.value.writable }
   }
   const save = async (next: OpenTarget[]): Promise<void> => {
@@ -155,6 +185,18 @@ export function apply(ctx: ClientContext): void {
     return ctx.slots.register({
       name: 'settings.plugin.item',
       key: 'dsh-open-in',
+      locale: NS,
+      inject: cardFace,
+    }, TargetsSettingsCard)
+  })
+  // 0.3 projects package-owned settings pages into Settings and Plugins.
+  // Register only when the old extension point is absent to avoid duplicates.
+  ctx.slots.inject('settings.section', () => {
+    if (ctx.slots.spec('settings.plugin.item') !== undefined) return () => {}
+    return ctx.slots.register({
+      name: 'settings.section',
+      id: 'dsh-open-in',
+      label: () => ctx.locale.bind(NS)('settings.title'),
       locale: NS,
       inject: cardFace,
     }, TargetsSettingsCard)

@@ -34,6 +34,7 @@ sidebar gets an **…** overflow menu entry per configured target
 ## Prerequisites
 
 - DSH `0.1.2-rc.1` or newer (web profile).
+- Adapted for DSH `0.3.0-rc.4`, retaining older settings/menu compatibility paths.
 - The tools you configure must be installed: VS Code CLI (`code`) on PATH,
   `wt` (Windows Terminal) on PATH, etc. The Windows default `code` command
   also searches the standard per-user/system VS Code install locations.
@@ -72,7 +73,25 @@ dsh --profile web --dump-config | grep dsh-open-in
 
 ## Configure
 
-Two layers compose the effective targets (highest wins): the **user settings
+### DSH 0.3 and backwards compatibility
+
+- **0.3.0-rc.4**: workspace actions use the structured `contextMenus` workspace
+  target. The editor is a `settings.section` page, accessible from Settings or
+  Plugins. Saves use the active profile's Loader configuration patch rather than
+  a legacy settings namespace. Keep the entry id `dsh-open-in`; an absent editable
+  Loader entry is reported as read-only.
+- **Older hosts**: retain namespace `settings.register`, the `settings.plugin.item`
+  card, the native row-menu slot and the early DOM menu adapter.
+- Strict Typert codecs expose both `schema` and `create()` using the same parser.
+  Removed client-runtime and size-specific icon exports are no longer required;
+  the React peer range accepts 18 and 19.
+- The minimum DSH version, target fields and Remote signatures are unchanged.
+  Persistence is host-owned: **saving after upgrade and then downgrading** does
+  not guarantee that the older host reads the same settings document. Back up
+  profile configuration and legacy settings before downgrading.
+
+DSH 0.3 manages live targets and persisted patches through the Loader. On older
+hosts, the effective targets compose as follows (highest wins): the **user settings
 document** (written by the Settings UI) → the **cordis.yml entry** (see
 below) → **schema defaults**. The Settings card is the recommended path for
 day-to-day changes; `cordis.yml` stays the deployment-composition path.
@@ -153,6 +172,7 @@ opened in DSH.
 ```sh
 pnpm install
 pnpm run check   # typecheck + test + build
+pnpm run test:compat  # same prebuilt host against real old/new DSH dependencies
 ```
 
 The prebuilt `lib/` is committed; a release only needs a version bump, a

@@ -8,7 +8,12 @@
  * one target on one absolute directory.
  */
 import { z } from 'zod'
-import type { InvocationDescriptor } from '@deepseek-ai/dsh-typert-protocol'
+import type { InvocationDescriptor, TypertSchema } from '@deepseek-ai/dsh-typert-protocol'
+
+/** Both pre-0.3 schema codecs and 0.3 lazy parser codecs validate identically. */
+export function strictCodec(typeSymbol: string, schema: TypertSchema) {
+  return { mode: 'strict' as const, typeSymbol, schema, create: () => schema }
+}
 
 /** Wire codec: a target id. */
 export const targetIdSchema = z.string().min(1)
@@ -47,11 +52,7 @@ export const OPEN_IN_INVOCATIONS: readonly InvocationDescriptor[] = [
     method: 'list',
     invocation: { kind: 'direct' },
     parameters: [],
-    result: {
-      mode: 'strict',
-      typeSymbol: 'dsh-open-in#ListResult',
-      schema: listResultSchema,
-    },
+    result: strictCodec('dsh-open-in#ListResult', listResultSchema),
   },
   {
     id: 'dsh-open-in#openIn/save',
@@ -64,15 +65,11 @@ export const OPEN_IN_INVOCATIONS: readonly InvocationDescriptor[] = [
         name: 'targets',
         wire: 'targets',
         source: 'json',
-        codec: { mode: 'strict', typeSymbol: 'dsh-open-in#Targets', schema: z.array(openTargetSchema) },
+        codec: strictCodec('dsh-open-in#Targets', z.array(openTargetSchema)),
       },
     ],
     cancellation: { parameter: 'signal' },
-    result: {
-      mode: 'strict',
-      typeSymbol: 'dsh-open-in#SaveResult',
-      schema: saveResultSchema,
-    },
+    result: strictCodec('dsh-open-in#SaveResult', saveResultSchema),
   },
   {
     id: 'dsh-open-in#openIn/open',
@@ -85,20 +82,16 @@ export const OPEN_IN_INVOCATIONS: readonly InvocationDescriptor[] = [
         name: 'targetId',
         wire: 'targetId',
         source: 'json',
-        codec: { mode: 'strict', typeSymbol: 'dsh-open-in#TargetId', schema: targetIdSchema },
+        codec: strictCodec('dsh-open-in#TargetId', targetIdSchema),
       },
       {
         name: 'path',
         wire: 'path',
         source: 'json',
-        codec: { mode: 'strict', typeSymbol: 'dsh-open-in#Path', schema: pathSchema },
+        codec: strictCodec('dsh-open-in#Path', pathSchema),
       },
     ],
     cancellation: { parameter: 'signal' },
-    result: {
-      mode: 'strict',
-      typeSymbol: 'dsh-open-in#OpenResult',
-      schema: openResultSchema,
-    },
+    result: strictCodec('dsh-open-in#OpenResult', openResultSchema),
   },
 ]

@@ -8,7 +8,14 @@
  * one target on one absolute directory.
  */
 import { z } from 'zod';
-import type { InvocationDescriptor } from '@deepseek-ai/dsh-typert-protocol';
+import type { InvocationDescriptor, TypertSchema } from '@deepseek-ai/dsh-typert-protocol';
+/** Both pre-0.3 schema codecs and 0.3 lazy parser codecs validate identically. */
+export declare function strictCodec(typeSymbol: string, schema: TypertSchema): {
+    mode: "strict";
+    typeSymbol: string;
+    schema: TypertSchema<unknown>;
+    create: () => TypertSchema<unknown>;
+};
 /** Wire codec: a target id. */
 export declare const targetIdSchema: z.ZodString;
 /** Wire codec: the absolute directory path to open. */

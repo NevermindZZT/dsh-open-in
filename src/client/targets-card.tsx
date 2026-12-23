@@ -9,8 +9,8 @@
  * are staged.
  */
 import { useEffect, useState } from 'react'
-import { IconChevronDownOutline14 } from '@deepseek-ai/dsh-client-ui-primitives'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import { IconChevronDownOutline14 } from './icons.tsx'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { OpenTarget } from '../types.ts'
 import {
   draftsToTargets,
@@ -37,8 +37,7 @@ export interface TargetsSettingsCardInjected {
 
 /** Full card props: slot owner share (empty) + locale seat + the Remote face. */
 export type TargetsSettingsCardProps =
-  PropsRuntime<'settings.plugin.item'>
-  & PropsLocale<'dsh-open-in'>
+  PropsLocale<'dsh-open-in'>
   & TargetsSettingsCardInjected
 
 /** Load lifecycle the card renders against. */

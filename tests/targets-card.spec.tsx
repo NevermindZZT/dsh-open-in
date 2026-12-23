@@ -21,9 +21,6 @@ const t = ((key: string, params?: Record<string, string>) => {
   return params === undefined ? template : fmt(template, params)
 }) as TargetsSettingsCardProps['t']
 
-const useSessions = (() => undefined) as unknown as TargetsSettingsCardProps['useSessions']
-const useWorkspaces = (() => undefined) as unknown as TargetsSettingsCardProps['useWorkspaces']
-
 const INITIAL: OpenTarget[] = [
   { id: 'vscode', label: '', command: 'code', args: [], platforms: [], enabled: true },
   { id: 'explorer', label: '', command: 'explorer', args: [], platforms: ['win32'], enabled: true },
@@ -42,7 +39,7 @@ function fakeFace(initial: OpenTarget[], options: { writable?: boolean; loadErro
 }
 
 function props(face: TargetsSettingsCardInjected): TargetsSettingsCardProps {
-  return { ...face, t, useSessions, useWorkspaces }
+  return { ...face, t }
 }
 
 describe('TargetsSettingsCard', () => {
