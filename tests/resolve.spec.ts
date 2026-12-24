@@ -88,4 +88,10 @@ describe('visibleTargets', () => {
     expect(visibleTargets(list, 'darwin').map(t => t.id)).toEqual(['b', 'd'])
     expect(visibleTargets(list, 'linux').map(t => t.id)).toEqual(['d'])
   })
+
+  it('filters shipped default targets by platform requirements', () => {
+    expect(visibleTargets(DEFAULT_TARGETS, 'win32').map(t => t.id)).toEqual(['vscode', 'explorer', 'terminal'])
+    expect(visibleTargets(DEFAULT_TARGETS, 'linux').map(t => t.id)).toEqual(['vscode', 'terminal-linux'])
+    expect(visibleTargets(DEFAULT_TARGETS, 'darwin').map(t => t.id)).toEqual(['vscode'])
+  })
 })

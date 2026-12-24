@@ -14,7 +14,8 @@ sidebar gets an **…** overflow menu entry per configured target
 
 - **Configurable targets**: a `targets` array — each target has `id`, `label`,
   `command`, `args`, an optional `platforms` allowlist and an `enabled`
-  switch. Shipped defaults: `vscode`, `explorer`, `terminal`.
+  switch. Shipped defaults: `vscode`, `explorer` (`win32`), `terminal`
+  (`win32`), and `terminal-linux` (`linux`).
 - **Settings UI (add / edit / remove)**: Settings → Plugins → the "Open In"
   card edits the targets with a structured form — add a row, change any
   field, remove a row, Save. Edits write the durable user settings document
@@ -128,13 +129,19 @@ row's whole `config` value, spell out every key you customize:
             label: ''
             command: explorer
             args: []
-            platforms: []
+            platforms: ['win32']
             enabled: true
           - id: terminal
             label: ''
             command: wt
             args: ['-d']
-            platforms: []
+            platforms: ['win32']
+            enabled: true
+          - id: terminal-linux
+            label: ''
+            command: gnome-terminal
+            args: ['--working-directory']
+            platforms: ['linux']
             enabled: true
           - id: cursor
             label: 'Cursor'

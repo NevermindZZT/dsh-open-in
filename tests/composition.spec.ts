@@ -13,7 +13,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import * as plugin from '../src/index.ts'
-import type { OpenInRuntime } from '../src/runtime.ts'
+import { launchEnv, type OpenInRuntime } from '../src/runtime.ts'
+import { visibleTargets } from '../src/resolve.ts'
+import { DEFAULT_TARGETS } from '../src/targets.ts'
 import type { OpenTarget } from '../src/types.ts'
 
 /** The unproxied service original (cordis caller-tracking may wrap instances). */
@@ -48,12 +50,6 @@ async function mount(ctx: Context, config?: plugin.Config) {
 function target(overrides: Partial<OpenTarget>): OpenTarget {
   return { id: 'custom', label: '', command: 'tool', args: [], platforms: [], enabled: true, ...overrides }
 }
-
-const DEFAULT_FULL = [
-  { id: 'vscode', label: '', command: 'code', args: [], platforms: [], enabled: true },
-  { id: 'explorer', label: '', command: 'explorer', args: [], platforms: [], enabled: true },
-  { id: 'terminal', label: '', command: 'wt', args: ['-d'], platforms: [], enabled: true },
-]
 
 describe('dsh-open-in host composition', () => {
   it('boots the plugin and registers the service under its own key', async () => {
@@ -92,7 +88,8 @@ describe('dsh-open-in host composition', () => {
     try {
       const runtime = ctx.get('openIn') as OpenInRuntime
       await expect(runtime.list()).resolves.toEqual({
-        targets: DEFAULT_FULL,
+        targets: visibleTargets(DEFAULT_TARGETS),
+        allTargets: DEFAULT_TARGETS,
         writable: false,
       })
     } finally {
@@ -102,18 +99,18 @@ describe('dsh-open-in host composition', () => {
 
   it('lists composition targets filtered by platform and enabled', async () => {
     const ctx = new Context()
-    const fiber = await mount(ctx, {
-      targets: [
-        target({ id: 'a', platforms: ['win32'] }),
-        target({ id: 'b', platforms: ['darwin'] }),
-        target({ id: 'c', enabled: false }),
-        target({ id: 'd' }),
-      ],
-    })
+    const configured = [
+      target({ id: 'a', platforms: ['win32'] }),
+      target({ id: 'b', platforms: ['darwin'] }),
+      target({ id: 'c', enabled: false }),
+      target({ id: 'd' }),
+    ]
+    const fiber = await mount(ctx, { targets: configured })
     try {
       const runtime = ctx.get('openIn') as OpenInRuntime
       const listed = await runtime.list()
       expect(listed.targets.map(item => item.id)).toEqual(process.platform === 'win32' ? ['a', 'd'] : ['d'])
+      expect(listed.allTargets).toEqual(configured)
     } finally {
       await fiber.dispose()
     }
@@ -149,6 +146,51 @@ describe('dsh-open-in host composition', () => {
       }
     } finally {
       await rm(fixture.root, { recursive: true, force: true })
+    }
+  })
+
+  it('strips ELECTRON_RUN_AS_NODE from the child process environment', async () => {
+    expect(launchEnv({
+      PATH: '/usr/bin',
+      ELECTRON_RUN_AS_NODE: '1',
+      electron_run_as_node: '1',
+      KEEP: 'yes',
+    })).toEqual({
+      PATH: '/usr/bin',
+      KEEP: 'yes',
+    })
+
+    const root = await mkdtemp(join(tmpdir(), 'dsh-open-in-env-'))
+    const marker = join(root, 'env.json')
+    const script = join(root, 'check-env.mjs')
+    await writeFile(script, [
+      "import { writeFileSync } from 'node:fs'",
+      'const [marker] = process.argv.slice(2)',
+      'const leaked = Object.keys(process.env).filter(k => k.toUpperCase() === "ELECTRON_RUN_AS_NODE")',
+      'writeFileSync(marker, JSON.stringify({ leaked }))',
+      '',
+    ].join('\n'))
+
+    const prev = process.env.ELECTRON_RUN_AS_NODE
+    process.env.ELECTRON_RUN_AS_NODE = '1'
+    try {
+      const ctx = new Context()
+      const fiber = await mount(ctx, {
+        targets: [target({ id: 'editor', command: process.execPath, args: [script, marker] })],
+      })
+      try {
+        const runtime = ctx.get('openIn') as OpenInRuntime
+        await expect(runtime.open('editor', join(root, 'workspace'), new AbortController().signal)).resolves.toEqual({ opened: true })
+        await vi.waitFor(async () => {
+          expect(JSON.parse(await readFile(marker, 'utf8'))).toEqual({ leaked: [] })
+        })
+      } finally {
+        await fiber.dispose()
+      }
+    } finally {
+      if (prev === undefined) delete process.env.ELECTRON_RUN_AS_NODE
+      else process.env.ELECTRON_RUN_AS_NODE = prev
+      await rm(root, { recursive: true, force: true })
     }
   })
 

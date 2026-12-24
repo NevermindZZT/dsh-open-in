@@ -50,9 +50,14 @@ describe('openIn wire contract', () => {
         { id: 'vscode', label: '', command: 'code', args: [], platforms: [], enabled: true },
         { id: 'custom', label: '我的工具', command: 'tool', args: ['-d'], platforms: ['win32'], enabled: false },
       ],
+      allTargets: [
+        { id: 'vscode', label: '', command: 'code', args: [], platforms: [], enabled: true },
+        { id: 'terminal-linux', label: '', command: 'gnome-terminal', args: ['--working-directory'], platforms: ['linux'], enabled: true },
+      ],
       writable: true,
     })
     expect(listed.targets).toHaveLength(2)
+    expect(listed.allTargets).toHaveLength(2)
     expect(listed.writable).toBe(true)
     expect(() => listResultSchema.parse({ targets: [{ id: 'x', command: '' }], writable: true })).toThrow()
     expect(() => listResultSchema.parse({ targets: [], writable: 'yes' })).toThrow()

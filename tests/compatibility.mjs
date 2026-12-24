@@ -33,7 +33,10 @@ const fiber = ctx.plugin(plugin)
 await fiber
 const service = ctx.get('openIn')
 assert.ok(service)
-assert.equal((await service.list()).targets.length, 3)
+const expectedCount = process.platform === 'win32' ? 3 : process.platform === 'linux' ? 2 : 1
+const listed = await service.list()
+assert.equal(listed.targets.length, expectedCount)
+assert.equal(listed.allTargets.length, 4)
 const registry = ctx.get('typert')
 for (const method of ['list', 'save', 'open']) {
   const descriptor = registry.local.get('openIn/' + method)

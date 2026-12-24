@@ -110,6 +110,7 @@ function targetIcon(id: string): (props: IconProps) => JSX.Element {
     case 'vscode': return IconCodeOutline16
     case 'explorer': return IconFolderOpenOutline16
     case 'terminal': return IconPlayOutline16
+    case 'terminal-linux': return IconPlayOutline16
     default: return IconRightUpOutline16
   }
 }

@@ -13,7 +13,7 @@ VS Code、文件管理器、Windows Terminal，或任何你配置的命令行工
 
 - **目标可配置**：`targets` 数组 —— 每个目标含 `id`、`label`、`command`、
   `args`、可选的 `platforms` 平台白名单和 `enabled` 开关。内置默认目标：
-  `vscode`、`explorer`、`terminal`。
+  `vscode`、`explorer`（`win32`）、`terminal`（`win32`）、`terminal-linux`（`linux`）。
 - **设置页 UI（增/删/改）**：设置 → 插件 → "打开方式"卡片用结构化表单编辑
   目标 —— 添加一行、修改任意字段、删除一行、保存。修改写入持久化的用户设置
   文档，并立即生效（无需重启）。
@@ -116,13 +116,19 @@ DSH 0.3 通过 Loader 管理实时目标及持久化补丁。旧版生效的目�
             label: ''
             command: explorer
             args: []
-            platforms: []
+            platforms: ['win32']
             enabled: true
           - id: terminal
             label: ''
             command: wt
             args: ['-d']
-            platforms: []
+            platforms: ['win32']
+            enabled: true
+          - id: terminal-linux
+            label: ''
+            command: gnome-terminal
+            args: ['--working-directory']
+            platforms: ['linux']
             enabled: true
           - id: cursor
             label: 'Cursor'

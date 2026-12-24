@@ -41,7 +41,7 @@ export const inject = ['slots', 'remote', 'locale']
 /** The mounted openIn namespace service's callable face. */
 interface OpenInNamespaceFace {
   list(signal?: AbortSignal): Promise<
-    { ok: true; value: { targets: readonly OpenTarget[]; writable: boolean } } | { ok: false; error: { code: string; message: string; details: object } }
+    { ok: true; value: { targets: readonly OpenTarget[]; allTargets?: readonly OpenTarget[]; writable: boolean } } | { ok: false; error: { code: string; message: string; details: object } }
   >
   save(targets: OpenTarget[], signal?: AbortSignal): Promise<
     { ok: true; value: { saved: true } } | { ok: false; error: { code: string; message: string; details: object } }
@@ -168,7 +168,10 @@ export function apply(ctx: ClientContext): void {
       throw new Error(`dsh-open-in: ${result.error.code}: ${result.error.message}`)
     }
     targets = result.value.targets.map(target => ({ id: target.id, label: target.label }))
-    return { targets: [...result.value.targets], writable: result.value.writable }
+    return {
+      targets: [...(result.value.allTargets ?? result.value.targets)],
+      writable: result.value.writable,
+    }
   }
   const save = async (next: OpenTarget[]): Promise<void> => {
     if (openIn === undefined) {

@@ -24,8 +24,9 @@ describe('parseList', () => {
 describe('draft conversion', () => {
   it('round-trips stored targets through drafts', () => {
     const drafts = targetsToDrafts(DEFAULT_TARGETS)
-    expect(drafts).toHaveLength(3)
+    expect(drafts).toHaveLength(4)
     expect(drafts[2].argsText).toBe('-d')
+    expect(drafts[3].platformsText).toBe('linux')
     const converted = draftsToTargets(drafts)
     expect(converted).toEqual(DEFAULT_TARGETS)
   })

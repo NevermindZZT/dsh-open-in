@@ -44,6 +44,8 @@ describe('targetRowLabel', () => {
   it('resolves built-in ids through the locale dictionary and falls back to the id', () => {
     expect(targetRowLabel('vscode', t)).toBe('在 VS Code 中打开')
     expect(targetRowLabel('explorer', t)).toBe('在文件管理器中打开')
+    expect(targetRowLabel('terminal', t)).toBe('在终端中打开')
+    expect(targetRowLabel('terminal-linux', t)).toBe('在终端中打开')
     expect(targetRowLabel('unknown-id', t)).toBe('unknown-id')
   })
 })

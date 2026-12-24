@@ -37,6 +37,7 @@ export const openResultSchema = z.object({ opened: z.literal(true) }).readonly()
 /** Wire codec: the visible-target list plus settings writability. */
 export const listResultSchema = z.object({
   targets: z.array(openTargetSchema),
+  allTargets: z.array(openTargetSchema).optional(),
   writable: z.boolean(),
 }).readonly()
 

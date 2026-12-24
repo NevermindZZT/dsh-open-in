@@ -24,6 +24,7 @@ const t = ((key: string, params?: Record<string, string>) => {
 const INITIAL: OpenTarget[] = [
   { id: 'vscode', label: '', command: 'code', args: [], platforms: [], enabled: true },
   { id: 'explorer', label: '', command: 'explorer', args: [], platforms: ['win32'], enabled: true },
+  { id: 'terminal-linux', label: '', command: 'gnome-terminal', args: ['--working-directory'], platforms: ['linux'], enabled: true },
 ]
 
 function fakeFace(initial: OpenTarget[], options: { writable?: boolean; loadError?: Error } = {}): TargetsSettingsCardInjected & { load: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> } {
@@ -56,9 +57,11 @@ describe('TargetsSettingsCard', () => {
     render(<TargetsSettingsCard {...props(face)} />)
     fireEvent.click(await screen.findByRole('button', { name: '展开: 打开方式' }))
     await screen.findByDisplayValue('vscode')
-    expect(screen.getAllByRole('textbox', { name: /ID/ })).toHaveLength(2)
-    expect(screen.getAllByRole('textbox')).toHaveLength(2 * 5) // id/label/command/args/platforms per row
+    expect(screen.getAllByRole('textbox', { name: /ID/ })).toHaveLength(3)
+    expect(screen.getAllByRole('textbox')).toHaveLength(3 * 5) // id/label/command/args/platforms per row
     expect(screen.getAllByDisplayValue('explorer')).toHaveLength(2) // row 2: id + command
+    expect(screen.getByDisplayValue('terminal-linux')).toBeTruthy()
+    expect(screen.getByDisplayValue('linux')).toBeTruthy()
   })
 
   it('adds a row, edits it, and saves the full targets array', async () => {
@@ -79,8 +82,8 @@ describe('TargetsSettingsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: '保存' }))
     expect(face.save).toHaveBeenCalledOnce()
     const saved = face.save.mock.calls[0][0] as OpenTarget[]
-    expect(saved.map(target => target.id)).toEqual(['vscode', 'explorer', 'terminal'])
-    expect(saved[2]).toMatchObject({ id: 'terminal', command: 'wt' })
+    expect(saved.map(target => target.id)).toEqual(['vscode', 'explorer', 'terminal-linux', 'terminal'])
+    expect(saved[3]).toMatchObject({ id: 'terminal', command: 'wt' })
     // After the save the card re-loads and mirrors the accepted list.
     await screen.findByDisplayValue('terminal')
   })
@@ -105,7 +108,7 @@ describe('TargetsSettingsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: '删除 explorer' }))
     fireEvent.click(screen.getByRole('button', { name: '保存' }))
     expect(face.save).toHaveBeenCalledOnce()
-    expect((face.save.mock.calls[0][0] as OpenTarget[]).map(target => target.id)).toEqual(['vscode'])
+    expect((face.save.mock.calls[0][0] as OpenTarget[]).map(target => target.id)).toEqual(['vscode', 'terminal-linux'])
   })
 
   it('shows an unsaved badge on the collapsed header while edits are staged', async () => {

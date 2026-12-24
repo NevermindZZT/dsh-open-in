@@ -43,6 +43,14 @@ export declare const listResultSchema: z.ZodReadonly<z.ZodObject<{
         platforms: z.ZodArray<z.ZodString>;
         enabled: z.ZodBoolean;
     }, z.core.$strip>>>;
+    allTargets: z.ZodOptional<z.ZodArray<z.ZodReadonly<z.ZodObject<{
+        id: z.ZodString;
+        label: z.ZodString;
+        command: z.ZodString;
+        args: z.ZodArray<z.ZodString>;
+        platforms: z.ZodArray<z.ZodString>;
+        enabled: z.ZodBoolean;
+    }, z.core.$strip>>>>;
     writable: z.ZodBoolean;
 }, z.core.$strip>>;
 /** Wire codec: the persist result — the settings document accepted the list. */
