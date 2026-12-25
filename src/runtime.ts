@@ -31,6 +31,24 @@ export interface OpenInConfigHandle {
 }
 
 /**
+ * Build the child process environment for launched external apps.
+ * DSH Desktop runs its host under Electron with `ELECTRON_RUN_AS_NODE=1`;
+ * inheriting that variable causes Electron-based launchers such as VS Code
+ * to boot in plain Node mode instead of opening their GUI window.
+ * @param source - parent environment (injectable for tests).
+ * @returns a shallow copy without `ELECTRON_RUN_AS_NODE`.
+ */
+export function launchEnv(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...source }
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() === 'ELECTRON_RUN_AS_NODE') {
+      delete env[key]
+    }
+  }
+  return env
+}
+
+/**
  * Spawn a launcher on one directory and settle when the process has launched
  * (the child detaches and outlives the server).
  * @param command - executable resolved through PATH.
@@ -53,6 +71,7 @@ export function launch(
     const child = spawn(command, [...args, path], {
       detached: true,
       stdio: 'ignore',
+      env: launchEnv(),
       // `code` resolves to the Electron GUI on Windows. Hiding the spawned
       // process also hides its first window, leaving a live editor process
       // with no visible window.
@@ -91,13 +110,21 @@ export class OpenInRuntime extends TypertRemoteService {
 
   /**
    * List the targets the client renders: enabled targets, filtered by the
-   * host platform, plus whether the settings document accepts writes.
-   * @returns the visible targets in configuration order and writability.
+   * host platform (`targets`), the full configured target list for the
+   * Settings editor (`allTargets`, including disabled and other-platform
+   * targets), plus whether the settings document accepts writes.
+   * @returns the visible targets, full targets, and writability.
    */
   @Remote
-  async list(): Promise<{ targets: readonly OpenTarget[]; writable: boolean }> {
+  async list(): Promise<{
+    targets: readonly OpenTarget[]
+    allTargets: readonly OpenTarget[]
+    writable: boolean
+  }> {
+    const allTargets = this.config.get().targets
     return {
-      targets: visibleTargets(this.config.get().targets),
+      targets: visibleTargets(allTargets),
+      allTargets,
       writable: this.config.writable,
     }
   }

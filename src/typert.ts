@@ -27,7 +27,7 @@ export const TYPERT_MANIFEST: TypertContribution = {
           {
             kind: 'method',
             name: 'list',
-            signature: 'list(): Promise<{ targets: readonly OpenTarget[]; writable: boolean }>',
+            signature: 'list(): Promise<{ targets: readonly OpenTarget[]; allTargets?: readonly OpenTarget[]; writable: boolean }>',
           },
           {
             kind: 'method',

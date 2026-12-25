@@ -1,4 +1,4 @@
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots';
 import type { OpenTarget } from '../types.ts';
 /** The card's business face: the openIn Remote calls behind the editor. */
 export interface TargetsSettingsCardInjected {
@@ -17,7 +17,7 @@ export interface TargetsSettingsCardInjected {
     save: (targets: OpenTarget[]) => Promise<void>;
 }
 /** Full card props: slot owner share (empty) + locale seat + the Remote face. */
-export type TargetsSettingsCardProps = PropsRuntime<'settings.plugin.item'> & PropsLocale<'dsh-open-in'> & TargetsSettingsCardInjected;
+export type TargetsSettingsCardProps = PropsLocale<'dsh-open-in'> & TargetsSettingsCardInjected;
 /**
  * Render the collapsible targets editor card.
  * @param props - the load/save face, the locale seat, and the slot's standard props.

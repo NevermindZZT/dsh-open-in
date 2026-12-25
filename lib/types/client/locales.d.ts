@@ -8,6 +8,7 @@ export declare const zh: {
     'target.vscode': string;
     'target.explorer': string;
     'target.terminal': string;
+    'target.terminal-linux': string;
     'error.notMounted': string;
     'error.openFailed': string;
     'settings.title': string;
@@ -45,6 +46,7 @@ export declare const en: {
     'target.vscode': string;
     'target.explorer': string;
     'target.terminal': string;
+    'target.terminal-linux': string;
     'error.notMounted': string;
     'error.openFailed': string;
     'settings.title': string;

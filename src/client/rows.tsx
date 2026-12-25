@@ -14,7 +14,7 @@ import {
   IconPlayOutline16,
   IconRightUpOutline16,
   type IconProps,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from './icons.tsx'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { fmt, type OpenInKey } from './locales.ts'
 import type { TargetSummary } from '../types.ts'
@@ -60,7 +60,7 @@ export interface OpenInInjected {
 
 /** Full rows props: the slot's owner share + the locale seat + the inject face. */
 export type OpenInRowsProps =
-  PropsRuntime<'sidebar.workspaces.row-menu'>
+  Pick<PropsRuntime<'sidebar.workspaces.row-menu'>, 'label' | 'cwd' | 'onClose'>
   & PropsLocale<'dsh-open-in'>
   & OpenInInjected
 
@@ -110,6 +110,7 @@ function targetIcon(id: string): (props: IconProps) => JSX.Element {
     case 'vscode': return IconCodeOutline16
     case 'explorer': return IconFolderOpenOutline16
     case 'terminal': return IconPlayOutline16
+    case 'terminal-linux': return IconPlayOutline16
     default: return IconRightUpOutline16
   }
 }

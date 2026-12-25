@@ -39,11 +39,11 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-primitives",
-        "@deepseek-ai/dsh-client-ui-settings-plugins"
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
   },
@@ -59,6 +59,7 @@
     "build": "node build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "test": "vitest run",
+    "test:compat": "pnpm run build && node tests/compatibility.mjs",
     "check": "pnpm run typecheck && pnpm run test && pnpm run build"
   },
   "engines": {
@@ -66,50 +67,68 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
-    "@deepseek-ai/dsh-typert-protocol": "*",
-    "@deepseek-ai/dsh-typert-registry": "*",
-    "@deepseek-ai/dsh-client-runtime": "*",
-    "@deepseek-ai/dsh-client-ui-slots": "*",
-    "@deepseek-ai/dsh-client-ui-workspace": "*",
     "@deepseek-ai/dsh-client-locale": "*",
     "@deepseek-ai/dsh-client-ui-primitives": "*",
     "@deepseek-ai/dsh-client-ui-settings": "*",
-    "@deepseek-ai/dsh-client-ui-settings-plugins": "*",
+    "@deepseek-ai/dsh-client-ui-slots": "*",
+    "@deepseek-ai/dsh-client-ui-workspace": "*",
     "@deepseek-ai/dsh-settings": ">=0.1.2-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "*",
+    "@deepseek-ai/dsh-typert-registry": "*",
     "@deepseek-ai/schemastery": "*",
-    "react": "^18.2.0"
+    "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/cordis": { "optional": true },
-    "@deepseek-ai/dsh-typert-protocol": { "optional": true },
-    "@deepseek-ai/dsh-typert-registry": { "optional": true },
-    "@deepseek-ai/dsh-client-runtime": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-slots": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-workspace": { "optional": true },
-    "@deepseek-ai/dsh-client-locale": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-primitives": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-settings": { "optional": true },
-    "@deepseek-ai/dsh-client-ui-settings-plugins": { "optional": true },
-    "@deepseek-ai/dsh-settings": { "optional": true },
-    "@deepseek-ai/schemastery": { "optional": true },
-    "react": { "optional": true }
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-typert-protocol": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-typert-registry": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-slots": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-workspace": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-locale": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-primitives": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-settings": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-settings": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "dependencies": {
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/cordis",
-    "@deepseek-ai/dsh-client-locale": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-locale",
-    "@deepseek-ai/dsh-client-runtime": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-runtime",
-    "@deepseek-ai/dsh-client-ui-primitives": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-ui-primitives",
-    "@deepseek-ai/dsh-client-ui-slots": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-ui-slots",
-    "@deepseek-ai/dsh-client-ui-workspace": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-ui-workspace",
-    "@deepseek-ai/dsh-client-ui-settings": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-ui-settings",
-    "@deepseek-ai/dsh-client-ui-settings-plugins": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-client-ui-settings-plugins",
-    "@deepseek-ai/dsh-settings": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-settings",
-    "@deepseek-ai/dsh-typert-protocol": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-typert-protocol",
-    "@deepseek-ai/dsh-typert-registry": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/dsh-typert-registry",
-    "@deepseek-ai/schemastery": "link:C:/Users/Never/.dsh/profiles/node_modules/@deepseek-ai/schemastery",
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "3.20.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.1.0",
     "@types/node": "^22.19.0",

@@ -16,7 +16,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 // Type-only: brings the `ctx.typert` Context merge into this program.
 import type {} from '@deepseek-ai/dsh-typert-registry'
-import type { SettingsScope } from '@deepseek-ai/dsh-settings'
+import type {} from '@deepseek-ai/dsh-settings'
+import { settingsHandle, type CompatibleSettings } from './settings.ts'
 import { OpenInRuntime, type OpenInConfigHandle } from './runtime.ts'
 import { TYPERT_MANIFEST } from './typert.ts'
 import { defaultTargets } from './targets.ts'
@@ -28,12 +29,12 @@ export const name = 'dsh-open-in'
 /** Services required before load: the Typert registry. */
 export const inject = ['typert']
 
-/** Host settings namespace shared by the settings writer and client card. */
-const DSH_OPEN_IN_SETTINGS_NAMESPACE = 'dsh-open-in'
-
 /** Deployment configuration: which launchers the workspace menu offers. */
 export interface Config {
-  targets: OpenTarget[]
+  targets: OpenTarget[] | { get(): readonly (Omit<OpenTarget, 'args' | 'platforms'> & {
+    readonly args: readonly string[]
+    readonly platforms: readonly string[]
+  })[] }
 }
 
 /** Raw (partial) configuration input the schema accepts and normalizes. */
@@ -58,8 +59,13 @@ export const OpenTargetSchema = z.object({
  * cordis.yml compositions). An explicit annotation also keeps the emitted
  * declaration free of transitive cosmokit type references.
  */
-export const Config: Schemastery<ConfigInput, ResolvedConfig> = z.object({
+export const TargetConfig: Schemastery<ConfigInput, ResolvedConfig> = z.object({
   targets: z.array(OpenTargetSchema).default(defaultTargets()),
+})
+
+/** Loader forms in 0.3 only expose volatile fields. Keep legacy validation plain. */
+export const Config: Schemastery<ConfigInput, Config> = z.object({
+  targets: z.array(OpenTargetSchema).default(defaultTargets()).volatile(),
 })
 
 /**
@@ -69,7 +75,12 @@ export const Config: Schemastery<ConfigInput, ResolvedConfig> = z.object({
  * @param config - validated plugin configuration (schema defaults applied).
  */
 export function apply(ctx: Context, config?: Config): void {
-  const entry: ResolvedConfig = Config(config ?? {})
+  const configured = config?.targets
+  const entry: ResolvedConfig = TargetConfig({
+    targets: configured === undefined || Array.isArray(configured) ? configured : configured.get().map(target => ({
+      ...target, args: [...target.args], platforms: [...target.platforms],
+    })),
+  })
   // Live configuration source: the cordis entry while no settings service is
   // mounted; once the `dsh-open-in` namespace registers (schema defaults →
   // cordis entry as `base` → the user settings document), the source tracks
@@ -77,31 +88,24 @@ export function apply(ctx: Context, config?: Config): void {
   // The write scope stays host-local: the browser settings card uses the
   // openIn Remote so it can persist a complete target list through this owner
   // scope while retaining one live source of truth.
-  let source: () => ResolvedConfig = () => entry
-  let writeScope: SettingsScope<ResolvedConfig> | undefined
-  let writable = false
+  let active: OpenInConfigHandle | undefined
   ctx.inject(['settings'], (sctx) => {
-    const scope = sctx.settings.register(DSH_OPEN_IN_SETTINGS_NAMESPACE, Config, { base: entry })
-    writeScope = scope
-    writable = sctx.settings.writable
-    source = () => scope.get()
+    active = settingsHandle(sctx.settings as unknown as CompatibleSettings, TargetConfig, entry, TargetConfig)
     console.log('[dsh-open-in] settings namespace attached; edits apply live')
     sctx.effect(() => () => {
-      writeScope = undefined
-      writable = false
-      source = () => entry
+      active = undefined
     })
   })
   const handle: OpenInConfigHandle = {
-    get: () => source(),
-    get writable() { return writable },
+    get: () => active?.get() ?? entry,
+    get writable() { return active?.writable ?? false },
     save: async (targets) => {
-      if (writeScope === undefined) {
+      if (active === undefined) {
         throw new Error('dsh-open-in: settings service is absent; cannot persist targets (edit cordis.yml instead)')
       }
       // Schema validation with defaults fills partial rows and rejects bad ones.
-      const validated = Config({ targets })
-      await writeScope.replace({ targets: validated.targets })
+      const validated = TargetConfig({ targets })
+      await active.save(validated.targets)
     },
   }
   new OpenInRuntime(ctx, handle)

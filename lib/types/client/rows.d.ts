@@ -38,7 +38,7 @@ export interface OpenInInjected {
     open: (targetId: string, path: string) => Promise<void>;
 }
 /** Full rows props: the slot's owner share + the locale seat + the inject face. */
-export type OpenInRowsProps = PropsRuntime<'sidebar.workspaces.row-menu'> & PropsLocale<'dsh-open-in'> & OpenInInjected;
+export type OpenInRowsProps = Pick<PropsRuntime<'sidebar.workspaces.row-menu'>, 'label' | 'cwd' | 'onClose'> & PropsLocale<'dsh-open-in'> & OpenInInjected;
 /** Minimal presentation props shared by the native slot and legacy adapter. */
 export interface OpenInMenuRowProps {
     /** One menu row to render. */

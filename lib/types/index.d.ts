@@ -5,9 +5,7 @@
  * configuration is live: while a settings service exists, the `dsh-open-in`
  * settings namespace resolves schema defaults → the cordis composition entry
  * → the user settings document, and every list/open call reads the current
- * value; `save` persists through the host settings service (the Web client
- * reaches it via the openIn Remote, because rc.6's settings API serves a
- * fixed allowlist of namespaces that excludes third-party ones). Without a
+ * value; `save` persists through the host settings service. Without a
  * settings service, the composition entry stands and `save` fails loud.
  * The client half ships in the same package (`./client`); the web server
  * serves it under /plugins/dsh-open-in/client.js, and it registers the
@@ -23,27 +21,32 @@ export declare const name = "dsh-open-in";
 export declare const inject: string[];
 /** Deployment configuration: which launchers the workspace menu offers. */
 export interface Config {
-    targets: OpenTarget[];
+    targets: OpenTarget[] | {
+        get(): readonly (Omit<OpenTarget, 'args' | 'platforms'> & {
+            readonly args: readonly string[];
+            readonly platforms: readonly string[];
+        })[];
+    };
 }
 /** Raw (partial) configuration input the schema accepts and normalizes. */
 export interface ConfigInput {
     targets?: OpenTarget[] | null;
 }
-export declare const OpenTargetSchema: z<Schemastery.ObjectS<{
-    id: z<string, string>;
-    label: z<string, string>;
-    command: z<string, string>;
-    args: z<string[], string[]>;
-    platforms: z<string[], string[]>;
-    enabled: z<boolean, boolean>;
-}>, Schemastery.ObjectT<{
-    id: z<string, string>;
-    label: z<string, string>;
-    command: z<string, string>;
-    args: z<string[], string[]>;
-    platforms: z<string[], string[]>;
-    enabled: z<boolean, boolean>;
-}>>;
+export declare const OpenTargetSchema: z<Schemastery.ObjectS<NoInfer<{
+    id: z<string, string, "defined">;
+    label: z<string, string, "defined">;
+    command: z<string, string, "defined">;
+    args: z<string[], string[], "defined">;
+    platforms: z<string[], string[], "defined">;
+    enabled: z<boolean, boolean, "defined">;
+}>>, Schemastery.ObjectT<NoInfer<{
+    id: z<string, string, "defined">;
+    label: z<string, string, "defined">;
+    command: z<string, string, "defined">;
+    args: z<string[], string[], "defined">;
+    platforms: z<string[], string[], "defined">;
+    enabled: z<boolean, boolean, "defined">;
+}>>, "plain">;
 /**
  * Configuration schema: deployment-varying choices stay tunable from
  * cordis.yml AND from Settings → Plugins (the settings namespace shares this
@@ -52,7 +55,9 @@ export declare const OpenTargetSchema: z<Schemastery.ObjectS<{
  * cordis.yml compositions). An explicit annotation also keeps the emitted
  * declaration free of transitive cosmokit type references.
  */
-export declare const Config: Schemastery<ConfigInput, ResolvedConfig>;
+export declare const TargetConfig: Schemastery<ConfigInput, ResolvedConfig>;
+/** Loader forms in 0.3 only expose volatile fields. Keep legacy validation plain. */
+export declare const Config: Schemastery<ConfigInput, Config>;
 /**
  * Mount the open-in service, its live settings wiring, and its strict Typert
  * manifest.

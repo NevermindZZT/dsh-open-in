@@ -19,6 +19,15 @@ export interface OpenInConfigHandle {
     readonly writable: boolean;
 }
 /**
+ * Build the child process environment for launched external apps.
+ * DSH Desktop runs its host under Electron with `ELECTRON_RUN_AS_NODE=1`;
+ * inheriting that variable causes Electron-based launchers such as VS Code
+ * to boot in plain Node mode instead of opening their GUI window.
+ * @param source - parent environment (injectable for tests).
+ * @returns a shallow copy without `ELECTRON_RUN_AS_NODE`.
+ */
+export declare function launchEnv(source?: NodeJS.ProcessEnv): NodeJS.ProcessEnv;
+/**
  * Spawn a launcher on one directory and settle when the process has launched
  * (the child detaches and outlives the server).
  * @param command - executable resolved through PATH.
@@ -39,11 +48,14 @@ export declare class OpenInRuntime extends TypertRemoteService {
     constructor(ctx: Context, config: OpenInConfigHandle);
     /**
      * List the targets the client renders: enabled targets, filtered by the
-     * host platform, plus whether the settings document accepts writes.
-     * @returns the visible targets in configuration order and writability.
+     * host platform (`targets`), the full configured target list for the
+     * Settings editor (`allTargets`, including disabled and other-platform
+     * targets), plus whether the settings document accepts writes.
+     * @returns the visible targets, full targets, and writability.
      */
     list(): Promise<{
         targets: readonly OpenTarget[];
+        allTargets: readonly OpenTarget[];
         writable: boolean;
     }>;
     /**

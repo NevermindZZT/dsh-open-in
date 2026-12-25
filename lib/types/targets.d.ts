@@ -1,8 +1,7 @@
 /**
- * The shipped default open targets. Each entry's `command`/`args` use the
- * Windows form; {@link resolveTargetCommand} maps the *unchanged* defaults to
- * the host platform (explorer -> open / xdg-open, terminal -> wt / Terminal /
- * gnome-terminal). Any user customization is authoritative.
+ * The shipped default open targets: cross-platform VS Code, Windows File
+ * Explorer and Windows Terminal (`platforms: ['win32']`), and Linux Terminal
+ * (`platforms: ['linux']`). Any user customization is authoritative.
  */
 import type { OpenTarget } from './types.ts';
 /** Built-in targets, in menu display order. */
